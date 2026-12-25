@@ -1,0 +1,17 @@
+[build-system]
+requires = ["setuptools>=61"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "odin-param"
+version = "0.1.0"
+description = "Parameter definitions for Odin: validator and generators"
+license = {text = "Apache-2.0"}
+requires-python = ">=3.9"
+dependencies = ["PyYAML"]
+
+[project.scripts]
+odin-param = "odin_param.__main__:main"
+
+[tool.setuptools.packages.find]
+where = ["python"]

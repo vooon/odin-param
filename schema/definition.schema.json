@@ -1,0 +1,60 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "https://github.com/vooon/odin-param/schema/definition.schema.json",
+  "title": "odin-param definition file",
+  "description": "A superset of MAVLink's component_metadata/parameter.schema.json: the same fields, plus more types and the keys component, owner, extended, secret and maxLength.",
+  "type": "object",
+  "required": ["version", "parameters"],
+  "additionalProperties": false,
+  "properties": {
+    "version": {"const": 1},
+    "component": {"type": "integer", "minimum": 1, "maximum": 255, "default": 1,
+                  "description": "MAVLink component id that serves these parameters. 1 is the autopilot."},
+    "owner": {"type": "string", "description": "The service or firmware part that uses these parameters."},
+    "parameters": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["name", "type", "default"],
+        "additionalProperties": false,
+        "properties": {
+          "name": {"type": "string", "pattern": "^[A-Z][A-Z0-9_]{0,15}$"},
+          "type": {"enum": ["Uint8", "Int8", "Uint16", "Int16", "Uint32", "Int32", "Uint64", "Int64", "Float", "Double", "String"]},
+          "default": {"type": ["number", "string"]},
+          "shortDesc": {"type": "string"},
+          "longDesc": {"type": "string"},
+          "units": {"type": "string"},
+          "decimalPlaces": {"type": "integer", "minimum": 0},
+          "min": {"type": "number"},
+          "max": {"type": "number"},
+          "increment": {"type": "number"},
+          "rebootRequired": {"type": "boolean"},
+          "group": {"type": "string"},
+          "category": {"type": "string"},
+          "volatile": {"type": "boolean"},
+          "readOnly": {"type": "boolean"},
+          "values": {
+            "type": "array",
+            "items": {
+              "type": "object", "required": ["value", "description"], "additionalProperties": false,
+              "properties": {"value": {"type": "number"}, "description": {"type": "string"}}
+            }
+          },
+          "bitmask": {
+            "type": "array",
+            "items": {
+              "type": "object", "required": ["index", "description"], "additionalProperties": false,
+              "properties": {"index": {"type": "integer", "minimum": 0, "maximum": 63}, "description": {"type": "string"}}
+            }
+          },
+          "extended": {"type": "boolean",
+                       "description": "Served over PARAM_EXT_*. Implied by the types Uint64, Int64, Double and String."},
+          "secret": {"type": "boolean",
+                     "description": "Sensitive value: interfaces hide it by default. It stays readable on request."},
+          "maxLength": {"type": "integer", "minimum": 1, "maximum": 127,
+                        "description": "Longest value of a String parameter, in bytes."}
+        }
+      }
+    }
+  }
+}
