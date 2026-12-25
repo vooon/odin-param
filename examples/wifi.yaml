@@ -1,0 +1,105 @@
+# SPDX-License-Identifier: Apache-2.0
+# Example definition file: what a Wi-Fi manager could offer.
+# The board is either an access point of its own or joins a known network;
+# two networks can be stored, the second as fallback.
+version: 1
+owner: odin-wifi
+parameters:
+  - name: WIFI_MODE
+    type: Uint8
+    default: 1
+    shortDesc: Wi-Fi mode
+    longDesc: >-
+      What the Wi-Fi interface does after start. In "station, else access
+      point" the board opens its own access point when it has not joined
+      one of the stored networks within WIFI_AP_WAIT seconds.
+    group: WiFi
+    category: System
+    values:
+      - {value: 0, description: "Off"}
+      - {value: 1, description: Access point}
+      - {value: 2, description: Station}
+      - {value: 3, description: "Station, else access point"}
+
+  # The board's own access point.
+  - name: WIFI_AP_SSID
+    type: String
+    default: odin
+    maxLength: 32
+    shortDesc: Access point network name
+    group: WiFi
+    category: System
+  - name: WIFI_AP_PASS
+    type: String
+    default: ""
+    maxLength: 63
+    secret: true
+    shortDesc: Access point passphrase
+    longDesc: 8 to 63 characters. Empty means the access point is not started.
+    group: WiFi
+    category: System
+  - name: WIFI_AP_CHAN
+    type: Uint8
+    default: 36
+    min: 1
+    max: 177
+    shortDesc: Access point channel
+    group: WiFi
+    category: System
+  - name: WIFI_AP_WAIT
+    type: Uint16
+    default: 60
+    min: 0
+    max: 600
+    units: s
+    shortDesc: Wait before falling back to the access point
+    longDesc: >-
+      In the mode "station, else access point": how long to try the stored
+      networks before the board opens its own access point.
+    group: WiFi
+    category: System
+
+  # Networks to join, tried in this order.
+  - name: WIFI_STA0_SSID
+    type: String
+    default: ""
+    maxLength: 32
+    shortDesc: First network to join
+    group: WiFi
+    category: System
+  - name: WIFI_STA0_PASS
+    type: String
+    default: ""
+    maxLength: 63
+    secret: true
+    shortDesc: Passphrase of the first network
+    group: WiFi
+    category: System
+  - name: WIFI_STA1_SSID
+    type: String
+    default: ""
+    maxLength: 32
+    shortDesc: Fallback network to join
+    longDesc: Tried when the first network is not found. Empty means none.
+    group: WiFi
+    category: System
+  - name: WIFI_STA1_PASS
+    type: String
+    default: ""
+    maxLength: 63
+    secret: true
+    shortDesc: Passphrase of the fallback network
+    group: WiFi
+    category: System
+
+  - name: WIFI_TXPWR
+    type: Float
+    default: 10.0
+    min: 0
+    max: 20
+    units: dBm
+    decimalPlaces: 1
+    increment: 0.5
+    shortDesc: Transmit power
+    group: WiFi
+    category: System

@@ -1,0 +1,89 @@
+{
+  "version": 1,
+  "owner": "odin-wifi",
+  "parameters": [
+    {
+      "name": "WIFI_MODE",
+      "type": "Uint8",
+      "default": 0,
+      "shortDesc": "Wi-Fi mode",
+      "longDesc": "What the Wi-Fi interface does after start.",
+      "group": "WiFi",
+      "category": "System",
+      "values": [
+        {
+          "value": 0,
+          "description": "Off"
+        },
+        {
+          "value": 1,
+          "description": "Access point"
+        },
+        {
+          "value": 2,
+          "description": "Station"
+        }
+      ]
+    },
+    {
+      "name": "WIFI_CHAN",
+      "type": "Uint8",
+      "default": 36,
+      "min": 1,
+      "max": 177,
+      "shortDesc": "Channel of the access point",
+      "group": "WiFi",
+      "category": "System"
+    },
+    {
+      "name": "WIFI_TXPWR",
+      "type": "Float",
+      "default": 10.0,
+      "min": 0,
+      "max": 20,
+      "units": "dBm",
+      "decimalPlaces": 1,
+      "increment": 0.5,
+      "shortDesc": "Transmit power",
+      "group": "WiFi",
+      "category": "System"
+    },
+    {
+      "name": "WIFI_OPTS",
+      "type": "Uint32",
+      "default": 1,
+      "shortDesc": "Options",
+      "group": "WiFi",
+      "category": "System",
+      "bitmask": [
+        {
+          "index": 0,
+          "description": "Send the host name with DHCP"
+        },
+        {
+          "index": 1,
+          "description": "Hide the network name"
+        }
+      ]
+    },
+    {
+      "name": "WIFI_SSID",
+      "type": "String",
+      "default": "",
+      "maxLength": 32,
+      "shortDesc": "Network name",
+      "group": "WiFi",
+      "category": "System"
+    },
+    {
+      "name": "WIFI_PASS",
+      "type": "String",
+      "default": "",
+      "maxLength": 63,
+      "secret": true,
+      "shortDesc": "Network passphrase",
+      "group": "WiFi",
+      "category": "System"
+    }
+  ]
+}
