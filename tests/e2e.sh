@@ -109,6 +109,14 @@ PARAMD_PID=$!
 ubus -s "$SOCK" -t 10 wait_for odin.param || fail "the service did not come back"
 call get '{"name":"WIFI_SSID"}';                 expect "after restart" '"value": "a b"'
 
+# The ucode client, if ucode with its ubus module is installed.
+if command -v ucode > /dev/null 2>&1; then
+	kill $LISTEN_PID 2> /dev/null
+	ucode -L "$HERE/../ucode" -L "$HERE/data" "$HERE/e2e.uc" "$SOCK" || fail "the ucode client"
+else
+	echo "end-to-end: no ucode, its client is not tested"
+fi
+
 if [ $failures -eq 0 ]; then
 	echo "end-to-end: all checks passed"
 else

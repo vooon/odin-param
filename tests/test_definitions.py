@@ -138,6 +138,28 @@ class Generate(unittest.TestCase):
             except subprocess.CalledProcessError as e:
                 self.fail(e.stderr)
 
+    def test_ucode(self):
+        module = op.to_ucode(self.docs[0], source="wifi.yaml")
+        # tests/data/wifi_params.uc is what the ucode test imports.
+        self.assertEqual((ROOT / "tests" / "data" / "wifi_params.uc").read_text(), module)
+        self.assertIn('export const WIFI_MODE = "WIFI_MODE";', module)
+        self.assertIn("export const WIFI_MODE_ACCESS_POINT = 1;", module)
+        self.assertIn("export const WIFI_OPTS_HIDE_THE_NETWORK_NAME = 0x2;", module)
+
+    def test_ucode_refuses_clashing_names(self):
+        d = {"version": 1, "parameters": [
+            {"name": "T_A", "type": "Uint8", "default": 0,
+             "values": [{"value": 0, "description": "B"}]},
+            {"name": "T_A_B", "type": "Uint8", "default": 0},
+        ]}
+        self.assertEqual(op.check(d), [])
+        with self.assertRaises(op.DefinitionError) as ctx:
+            op.to_ucode(d)
+        self.assertIn("T_A_B", str(ctx.exception))
+        d["parameters"][0]["values"] = [{"value": 0, "description": "one!"}, {"value": 1, "description": "One"}]
+        with self.assertRaises(op.DefinitionError):
+            op.to_ucode(d)
+
     def test_schema_hash_follows_names_and_types(self):
         d = copy.deepcopy(self.docs[0])
         before = op.schema_hash(d)

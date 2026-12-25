@@ -21,11 +21,10 @@ operating system alike, with every option reachable as a MAVLink parameter.
 | `schema/definition.schema.json` | JSON Schema of a definition file, for editors |
 | `include/`, `src/` | `libodin-param`, the C++ library: definitions, checks, the store file |
 | `service/` | `odin-paramd`, the ubus service |
+| `ucode/odin/param.uc` | `odin.param`, the ucode client of the service |
 | `examples/wifi.yaml` | An example definition file: an access point of its own and two networks to join |
 | `tests/` | Tests of the tool, the library and the running service |
 
-ucode bindings of the library are planned and not written yet. A ucode
-program can already use the service through ucode's own `ubus` module.
 
 ## Definition files
 
@@ -80,6 +79,7 @@ odin-param check a.yaml b.yaml          # each file, and the files against each 
 odin-param compile a.yaml -o a.json     # the JSON for /usr/share/odin/params.d/
 odin-param mavlink *.yaml -o parameter.json   # the file for a ground station
 odin-param header a.yaml -o params.hpp  # a C++ header with the table
+odin-param ucode a.yaml -o a.uc         # a ucode module with the names as constants
 ```
 
 `mavlink` leaves out our own keys and the parameters that need the extended
@@ -137,6 +137,58 @@ ubus listen 'odin.param.*'         # everything
 Known limit: the `ubus` command line prints doubles with six decimals; the
 value on the bus is exact.
 
+## From ucode
+
+Start-up scripts and services written in ucode use the module `odin.param`.
+It is a thin client of the service on ubus: it loads no library and keeps no
+copy of the definitions, so it adds no memory to a script beyond the file
+itself.
+
+```js
+import * as param from 'odin.param';
+
+let mode = param.get('WIFI_MODE');           // the value, null if unknown
+let chan = param.get('WIFI_AP_CHAN', 36);    // with a fallback
+let wifi = param.group('WIFI_');             // { MODE: 1, AP_SSID: 'odin', ... }
+
+param.set('WIFI_MODE', 2) || warn(param.error(), '\n');
+param.reset('WIFI_MODE');
+
+// In a program that runs uloop: called on every change that matches.
+param.listen('WIFI_*', (name, value, info) => { ... });
+```
+
+| Function | Gives |
+| --- | --- |
+| `get(name, fallback, component)` | The value, or the fallback |
+| `info(name, component)` | Everything the service tells: type, value, marks |
+| `get_all(prefix, component)` | Object of name and value |
+| `group(prefix, component)` | The same with the prefix taken off the names |
+| `set(name, value, component)`, `reset(name, component)` | True on success |
+| `listen(pattern, cb)` | A listener; `cb(name, value, info)` per change |
+| `wait(seconds)` | True once the service is on the bus |
+| `connect(socket or connection)` | Use another ubus socket or an existing connection |
+| `error()` | The reason of the last failure |
+
+To keep a script from using a name that is not defined, generate a module
+of constants from the definition file (`odin-param ucode`) and import the
+names from it:
+
+```js
+import { WIFI_MODE, WIFI_MODE_STATION } from 'odin.params.wifi';
+
+if (param.get(WIFI_MODE) == WIFI_MODE_STATION) { ... }
+```
+
+Each parameter gives a constant holding its name; each of its `values` and
+each bit of its `bitmask` gives `NAME_DESCRIPTION` holding the number. ucode
+resolves imports before it runs anything, so a misspelt or removed name
+stops the script at once with "does not export". The generator refuses a
+definition file where two constants would get the same name.
+
+A script gets the value of a secret parameter like any other, also in
+`listen`: it needs the passphrase to do its work. It must not print it.
+
 ## The store file
 
 ```json
@@ -171,7 +223,8 @@ Needs a C++26 compiler (GCC 16) and json-c. `-DODIN_PARAM_SERVICE=ON` builds
 
 The tests are three: the library, the Python tool (run through uv), and a
 session with the running service (`tests/e2e.sh`), which is added when the
-service is built and `ubusd` and `ubus` are installed.
+service is built and `ubusd` and `ubus` are installed. That session also
+runs the ucode client's test if `ucode` is installed.
 
 CI (`.github/workflows/ci.yml`) runs all of it on Fedora 45, whose GCC 16.2
 is the compiler the project is built with, with warnings as errors.

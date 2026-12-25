@@ -24,6 +24,8 @@ set_target_properties(odin-param PROPERTIES VERSION ${PROJECT_VERSION} SOVERSION
 
 install(TARGETS odin-param LIBRARY DESTINATION ${CMAKE_INSTALL_LIBDIR})
 install(FILES include/odin/param.hpp DESTINATION ${CMAKE_INSTALL_INCLUDEDIR}/odin)
+# The ucode client of the service: import * as param from 'odin.param'
+install(FILES ucode/odin/param.uc DESTINATION ${CMAKE_INSTALL_DATADIR}/ucode/odin)
 
 if(ODIN_PARAM_SERVICE)
     add_subdirectory(service)
