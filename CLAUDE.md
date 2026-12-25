@@ -1,0 +1,24 @@
+# CLAUDE.md
+
+Guidance for Claude Code in this repository. `README.md` describes what the
+parts are and how to build and test them.
+
+## Rules
+
+- C++ is C++26, with no cap. Everything is built with our own GCC 16.2, the
+  firmware that includes the generated header as well, so use what the
+  language offers. Do not hold the library or generated code to an older
+  standard for the sake of some other compiler.
+- RAM is the scarce resource on the board, storage is not. The library is
+  loaded into several processes: keep what it holds in memory small (it
+  does not keep the descriptions of the definitions, for example), and give
+  the sizes in a pull request that adds to it.
+- The definition format stays a superset of MAVLink's
+  `component_metadata/parameter.schema.json`: same field names, additions
+  only where upstream has nothing. `python/odin_param` and
+  `schema/definition.schema.json` state the format twice; change both.
+- Only `odin-paramd` writes the store file.
+- Tooling is Python; no other language for generators here.
+- `tests/data/wifi.json` is generated from `tests/data/wifi.yaml`; a test
+  fails if it is stale.
+- Changes go through pull requests, not direct pushes to `main`.
