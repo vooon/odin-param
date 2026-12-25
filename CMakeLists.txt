@@ -35,11 +35,20 @@ if(BUILD_TESTING)
     target_compile_options(test_param PRIVATE -Wall -Wextra)
     add_test(NAME param COMMAND test_param ${CMAKE_CURRENT_SOURCE_DIR}/tests/data)
 
-    find_package(Python3 COMPONENTS Interpreter)
-    if(Python3_FOUND)
+    # A session with the running service; needs ubusd and ubus.
+    find_program(UBUSD_EXECUTABLE ubusd)
+    find_program(UBUS_EXECUTABLE ubus)
+    if(ODIN_PARAM_SERVICE AND UBUSD_EXECUTABLE AND UBUS_EXECUTABLE)
+        add_test(NAME service
+                 COMMAND ${CMAKE_CURRENT_SOURCE_DIR}/tests/e2e.sh $<TARGET_FILE:odin-paramd>)
+    endif()
+
+    # The Python tests run in the project's uv environment.
+    find_program(UV_EXECUTABLE uv)
+    if(UV_EXECUTABLE)
         add_test(NAME python
-                 COMMAND ${Python3_EXECUTABLE} -m unittest discover -s ${CMAKE_CURRENT_SOURCE_DIR}/tests -p "test_*.py")
-        set_tests_properties(python PROPERTIES
-            ENVIRONMENT "PYTHONPATH=${CMAKE_CURRENT_SOURCE_DIR}/python;TEST_CXX=${CMAKE_CXX_COMPILER}")
+                 COMMAND ${UV_EXECUTABLE} run --project ${CMAKE_CURRENT_SOURCE_DIR}
+                         python -m unittest discover -s ${CMAKE_CURRENT_SOURCE_DIR}/tests -p "test_*.py")
+        set_tests_properties(python PROPERTIES ENVIRONMENT "TEST_CXX=${CMAKE_CXX_COMPILER}")
     endif()
 endif()

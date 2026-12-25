@@ -4,7 +4,7 @@
 import argparse
 import sys
 
-from . import AUTOPILOT, DefinitionError, load_all, to_header, to_json, to_mavlink
+from . import AUTOPILOT, DefinitionError, __version__, load_all, to_header, to_json, to_mavlink
 
 
 def _write(path, text):
@@ -17,6 +17,7 @@ def _write(path, text):
 
 def main(argv=None):
     ap = argparse.ArgumentParser(prog="odin-param", description=__doc__)
+    ap.add_argument("--version", action="version", version=f"%(prog)s {__version__}")
     sub = ap.add_subparsers(dest="cmd", required=True)
 
     p = sub.add_parser("check", help="check definition files, also against each other")

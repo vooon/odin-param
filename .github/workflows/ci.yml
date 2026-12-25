@@ -1,0 +1,59 @@
+# SPDX-License-Identifier: Apache-2.0
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  test:
+    name: Build and test
+    runs-on: ubuntu-latest
+    # Fedora 45 ships GCC 16.2, the compiler the project is built with.
+    container: registry.fedoraproject.org/fedora:45
+    steps:
+      - name: Install tools
+        run: |
+          dnf install -y --setopt=install_weak_deps=False \
+            gcc-c++ cmake make git-core pkgconf-pkg-config json-c-devel python3 uv
+          g++ --version
+
+      - uses: actions/checkout@v7
+
+      # OpenWrt's bus, built here because Fedora does not package it.
+      - name: Build libubox and ubus
+        run: |
+          set -e
+          for p in libubox ubus; do
+            git clone --depth 1 "https://github.com/openwrt/$p.git" "/tmp/$p"
+            cmake -S "/tmp/$p" -B "/tmp/$p/build" -DCMAKE_INSTALL_PREFIX=/usr \
+              -DBUILD_LUA=OFF -DBUILD_EXAMPLES=OFF
+            cmake --build "/tmp/$p/build" -j"$(nproc)"
+            cmake --install "/tmp/$p/build"
+          done
+          # They install into /usr/lib, which Fedora's loader does not search.
+          echo /usr/lib > /etc/ld.so.conf.d/ubus.conf
+          ldconfig
+
+      - name: Check the definitions and the lock file
+        run: |
+          uv lock --check
+          uv run odin-param check examples/wifi.yaml
+          uv run odin-param check tests/data/wifi.yaml
+
+      - name: Configure
+        run: cmake -S . -B build -DCMAKE_BUILD_TYPE=Release -DODIN_PARAM_SERVICE=ON -DCMAKE_COMPILE_WARNING_AS_ERROR=ON
+
+      - name: Build
+        run: cmake --build build -j"$(nproc)"
+
+      - name: Test
+        run: ctest --test-dir build --output-on-failure

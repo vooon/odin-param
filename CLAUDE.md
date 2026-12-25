@@ -18,7 +18,10 @@ parts are and how to build and test them.
   only where upstream has nothing. `python/odin_param` and
   `schema/definition.schema.json` state the format twice; change both.
 - Only `odin-paramd` writes the store file.
-- Tooling is Python; no other language for generators here.
+- Tooling is Python, 3.14 or newer, managed with uv (`uv run ...`, the lock
+  file is committed); no other language for generators here.
+- Releases are made with bump2version (`.bumpversion.cfg`); do not edit the
+  version by hand.
 - `tests/data/wifi.json` is generated from `tests/data/wifi.yaml`; a test
   fails if it is stale.
 - Changes go through pull requests, not direct pushes to `main`.

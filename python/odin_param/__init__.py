@@ -11,7 +11,9 @@ import zlib
 
 import yaml
 
-VERSION = 1
+__version__ = "0.1.0"
+
+VERSION = 1  # of the definition file format
 AUTOPILOT = 1
 NAME_RE = re.compile(r"^[A-Z][A-Z0-9_]{0,15}$")
 STRING_MAX = 127  # a PARAM_EXT value is 128 bytes, one of them the terminator

@@ -22,7 +22,7 @@ operating system alike, with every option reachable as a MAVLink parameter.
 | `include/`, `src/` | `libodin-param`, the C++ library: definitions, checks, the store file |
 | `service/` | `odin-paramd`, the ubus service |
 | `examples/wifi.yaml` | An example definition file: an access point of its own and two networks to join |
-| `tests/` | Tests of the tool and the library |
+| `tests/` | Tests of the tool, the library and the running service |
 
 ucode bindings of the library are planned and not written yet. A ucode
 program can already use the service through ucode's own `ubus` module.
@@ -72,9 +72,8 @@ the setting (`WIFI_MODE`, `USB_MODE`, `VID_BITRATE`).
 
 ## The tool
 
-Needs Python 3.9 and PyYAML. Run it from a checkout with
-`PYTHONPATH=python python3 -m odin_param`, or install it (`pip install .`)
-and call `odin-param`.
+Needs Python 3.14 or newer and [uv](https://docs.astral.sh/uv/). From a
+checkout, `uv run odin-param ...` sets up the environment and runs the tool.
 
 ```sh
 odin-param check a.yaml b.yaml          # each file, and the files against each other
@@ -169,6 +168,24 @@ cmake -S . -B build && cmake --build build && ctest --test-dir build
 
 Needs a C++26 compiler (GCC 16) and json-c. `-DODIN_PARAM_SERVICE=ON` builds
 `odin-paramd` and needs libubox and libubus.
+
+The tests are three: the library, the Python tool (run through uv), and a
+session with the running service (`tests/e2e.sh`), which is added when the
+service is built and `ubusd` and `ubus` are installed.
+
+CI (`.github/workflows/ci.yml`) runs all of it on Fedora 45, whose GCC 16.2
+is the compiler the project is built with, with warnings as errors.
+
+## Releasing
+
+The version is kept in `pyproject.toml`, `python/odin_param/__init__.py`,
+`CMakeLists.txt` and `uv.lock`; bump2version changes all four, commits and
+tags `v<version>`:
+
+```sh
+uv run bump2version patch    # or minor, major
+git push --follow-tags
+```
 
 Sizes on aarch64 with musl, `-Os`, stripped: the library 49 kB of code, the
 service 19 kB. The resident memory of the running service is not measured

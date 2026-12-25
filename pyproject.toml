@@ -1,17 +1,25 @@
 [build-system]
-requires = ["setuptools>=61"]
-build-backend = "setuptools.build_meta"
+requires = ["uv_build>=0.9,<1"]
+build-backend = "uv_build"
 
 [project]
 name = "odin-param"
 version = "0.1.0"
 description = "Parameter definitions for Odin: validator and generators"
-license = {text = "Apache-2.0"}
-requires-python = ">=3.9"
-dependencies = ["PyYAML"]
+readme = "README.md"
+license = "Apache-2.0"
+requires-python = ">=3.14"
+dependencies = ["PyYAML>=6"]
 
 [project.scripts]
 odin-param = "odin_param.__main__:main"
 
-[tool.setuptools.packages.find]
-where = ["python"]
+[dependency-groups]
+dev = [
+    "bump2version>=1.0.1",
+    "jsonschema>=4",
+]
+
+[tool.uv.build-backend]
+module-name = "odin_param"
+module-root = "python"
