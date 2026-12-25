@@ -26,6 +26,8 @@ install(TARGETS odin-param LIBRARY DESTINATION ${CMAKE_INSTALL_LIBDIR})
 install(FILES include/odin/param.hpp DESTINATION ${CMAKE_INSTALL_INCLUDEDIR}/odin)
 # The ucode client of the service: import * as param from 'odin.param'
 install(FILES ucode/odin/param.uc DESTINATION ${CMAKE_INSTALL_DATADIR}/ucode/odin)
+# The command-line client, a ucode script: param list, get, set, reset
+install(PROGRAMS ucode/param DESTINATION ${CMAKE_INSTALL_BINDIR})
 
 if(ODIN_PARAM_SERVICE)
     add_subdirectory(service)
