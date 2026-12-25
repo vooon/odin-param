@@ -11,6 +11,7 @@ import odin_param as op
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 EXAMPLE = ROOT / "examples" / "wifi.yaml"
+FIXTURE = ROOT / "tests" / "data" / "wifi.yaml"
 
 
 def doc(**param):
@@ -24,8 +25,9 @@ class Check(unittest.TestCase):
         problems = op.check(d)
         self.assertTrue(any(text in p for p in problems), problems)
 
-    def test_example_is_clean(self):
+    def test_files_are_clean(self):
         self.assertEqual(op.check(op.load(EXAMPLE)), [])
+        self.assertEqual(op.check(op.load(FIXTURE)), [])
 
     def test_good_variants(self):
         for d in (
@@ -92,7 +94,7 @@ class Check(unittest.TestCase):
 
 class Generate(unittest.TestCase):
     def setUp(self):
-        self.docs = op.load_all([EXAMPLE])
+        self.docs = op.load_all([FIXTURE])
 
     def test_json_round_trip(self):
         self.assertEqual(json.loads(op.to_json(self.docs[0])), self.docs[0])

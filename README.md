@@ -21,7 +21,7 @@ operating system alike, with every option reachable as a MAVLink parameter.
 | `schema/definition.schema.json` | JSON Schema of a definition file, for editors |
 | `include/`, `src/` | `libodin-param`, the C++ library: definitions, checks, the store file |
 | `service/` | `odin-paramd`, the ubus service |
-| `examples/wifi.yaml` | An example definition file |
+| `examples/wifi.yaml` | An example definition file: an access point of its own and two networks to join |
 | `tests/` | Tests of the tool and the library |
 
 ucode bindings of the library are planned and not written yet. A ucode
