@@ -18,6 +18,9 @@ parts are and how to build and test them.
   only where upstream has nothing. `python/odin_param` and
   `schema/definition.schema.json` state the format twice; change both.
 - Only `odin-paramd` writes the store file.
+- The ucode side is a client of the service (`ucode/odin/param.uc`), not a
+  binding of the library: a script should not load the library and the
+  definitions into its own memory.
 - Tooling is Python, 3.14 or newer, managed with uv (`uv run ...`, the lock
   file is committed); no other language for generators here.
 - Releases are made with bump2version (`.bumpversion.cfg`); do not edit the

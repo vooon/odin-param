@@ -28,25 +28,32 @@ jobs:
 
       - uses: actions/checkout@v7
 
-      # OpenWrt's bus, built here because Fedora does not package it.
-      # Pinned to the commits of OpenWrt 25.12.7.
-      - name: Build libubox and ubus
+      # OpenWrt's bus and ucode, built here because Fedora does not package
+      # them. libubox and ubus are the commits of OpenWrt 25.12.7, ucode the
+      # commit odin-os builds.
+      - name: Build libubox, ubus and ucode
         env:
           LIBUBOX_COMMIT: ff13b89e82e64cdd7853419504e51ec0c7e487e0
           UBUS_COMMIT: 24864e7840b3a02a9ef76284a373f6b2f00b8a9b
+          UCODE_COMMIT: dcfb42fce160eba72cb351875cf3380d6c00270e
         run: |
           set -e
           build() {
-            git init -q "/tmp/$1"
-            git -C "/tmp/$1" fetch -q --depth 1 "https://github.com/openwrt/$1.git" "$2"
-            git -C "/tmp/$1" checkout -q FETCH_HEAD
-            cmake -S "/tmp/$1" -B "/tmp/$1/build" -DCMAKE_INSTALL_PREFIX=/usr \
-              -DBUILD_LUA=OFF -DBUILD_EXAMPLES=OFF
-            cmake --build "/tmp/$1/build" -j"$(nproc)"
-            cmake --install "/tmp/$1/build"
+            repo=$1
+            commit=$2
+            shift 2
+            name=$(basename "$repo")
+            git init -q "/tmp/$name"
+            git -C "/tmp/$name" fetch -q --depth 1 "https://github.com/$repo.git" "$commit"
+            git -C "/tmp/$name" checkout -q FETCH_HEAD
+            cmake -S "/tmp/$name" -B "/tmp/$name/build" -DCMAKE_INSTALL_PREFIX=/usr "$@"
+            cmake --build "/tmp/$name/build" -j"$(nproc)"
+            cmake --install "/tmp/$name/build"
           }
-          build libubox "$LIBUBOX_COMMIT"
-          build ubus "$UBUS_COMMIT"
+          build openwrt/libubox "$LIBUBOX_COMMIT" -DBUILD_LUA=OFF -DBUILD_EXAMPLES=OFF
+          build openwrt/ubus "$UBUS_COMMIT" -DBUILD_LUA=OFF -DBUILD_EXAMPLES=OFF
+          build jow-/ucode "$UCODE_COMMIT" -DUBUS_SUPPORT=ON -DULOOP_SUPPORT=ON \
+            -DUCI_SUPPORT=OFF -DRTNL_SUPPORT=OFF -DNL80211_SUPPORT=OFF
           # They install into /usr/lib, which Fedora's loader does not search.
           echo /usr/lib > /etc/ld.so.conf.d/ubus.conf
           ldconfig
