@@ -11,8 +11,8 @@ parameters:
     shortDesc: Wi-Fi mode
     longDesc: >-
       What the Wi-Fi interface does after start. In "station, else access
-      point" the board opens its own access point when none of the stored
-      networks is found.
+      point" the board opens its own access point when it has not joined
+      one of the stored networks within WIFI_AP_WAIT seconds.
     group: WiFi
     category: System
     values:
@@ -44,6 +44,18 @@ parameters:
     min: 1
     max: 177
     shortDesc: Access point channel
+    group: WiFi
+    category: System
+  - name: WIFI_AP_WAIT
+    type: Uint16
+    default: 60
+    min: 0
+    max: 600
+    units: s
+    shortDesc: Wait before falling back to the access point
+    longDesc: >-
+      In the mode "station, else access point": how long to try the stored
+      networks before the board opens its own access point.
     group: WiFi
     category: System
 
