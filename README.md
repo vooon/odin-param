@@ -79,6 +79,7 @@ odin-param check a.yaml b.yaml          # each file, and the files against each 
 odin-param compile a.yaml -o a.json     # the JSON for /usr/share/odin/params.d/
 odin-param mavlink *.yaml -o parameter.json   # the file for a ground station
 odin-param header a.yaml -o params.hpp  # a C++ header with the table
+odin-param ucode a.yaml -o a.uc         # a ucode module with the names as constants
 ```
 
 `mavlink` leaves out our own keys and the parameters that need the extended
@@ -168,6 +169,22 @@ param.listen('WIFI_*', (name, value, info) => { ... });
 | `wait(seconds)` | True once the service is on the bus |
 | `connect(socket or connection)` | Use another ubus socket or an existing connection |
 | `error()` | The reason of the last failure |
+
+To keep a script from using a name that is not defined, generate a module
+of constants from the definition file (`odin-param ucode`) and import the
+names from it:
+
+```js
+import { WIFI_MODE, WIFI_MODE_STATION } from 'odin.params.wifi';
+
+if (param.get(WIFI_MODE) == WIFI_MODE_STATION) { ... }
+```
+
+Each parameter gives a constant holding its name; each of its `values` and
+each bit of its `bitmask` gives `NAME_DESCRIPTION` holding the number. ucode
+resolves imports before it runs anything, so a misspelt or removed name
+stops the script at once with "does not export". The generator refuses a
+definition file where two constants would get the same name.
 
 A script gets the value of a secret parameter like any other, also in
 `listen`: it needs the passphrase to do its work. It must not print it.

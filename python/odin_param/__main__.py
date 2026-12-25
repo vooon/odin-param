@@ -1,10 +1,10 @@
 # SPDX-License-Identifier: Apache-2.0
-"""Command line: odin-param check|compile|mavlink|header."""
+"""Command line: odin-param check|compile|mavlink|header|ucode."""
 
 import argparse
 import sys
 
-from . import AUTOPILOT, DefinitionError, __version__, load_all, to_header, to_json, to_mavlink
+from . import AUTOPILOT, DefinitionError, __version__, load_all, to_header, to_json, to_mavlink, to_ucode
 
 
 def _write(path, text):
@@ -39,6 +39,10 @@ def main(argv=None):
     p.add_argument("-o", "--output")
     p.add_argument("-n", "--namespace", default="odin::params")
 
+    p = sub.add_parser("ucode", help="one definition file to a ucode module of constants")
+    p.add_argument("file")
+    p.add_argument("-o", "--output")
+
     args = ap.parse_args(argv)
     try:
         if args.cmd == "check":
@@ -51,6 +55,8 @@ def main(argv=None):
             _write(args.output, to_mavlink(load_all(args.files), args.component, args.with_extended))
         elif args.cmd == "header":
             _write(args.output, to_header(load_all([args.file])[0], args.namespace, args.file))
+        elif args.cmd == "ucode":
+            _write(args.output, to_ucode(load_all([args.file])[0], args.file))
     except DefinitionError as e:
         for problem in e.problems:
             print(problem, file=sys.stderr)

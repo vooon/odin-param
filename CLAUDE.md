@@ -25,6 +25,6 @@ parts are and how to build and test them.
   file is committed); no other language for generators here.
 - Releases are made with bump2version (`.bumpversion.cfg`); do not edit the
   version by hand.
-- `tests/data/wifi.json` is generated from `tests/data/wifi.yaml`; a test
-  fails if it is stale.
+- `tests/data/wifi.json` and `tests/data/wifi_params.uc` are generated from
+  `tests/data/wifi.yaml`; a test fails if one is stale.
 - Changes go through pull requests, not direct pushes to `main`.
