@@ -80,7 +80,7 @@ and call `odin-param`.
 odin-param check a.yaml b.yaml          # each file, and the files against each other
 odin-param compile a.yaml -o a.json     # the JSON for /usr/share/odin/params.d/
 odin-param mavlink *.yaml -o parameter.json   # the file for a ground station
-odin-param header a.yaml -o params.hpp  # a C++17 header with the table
+odin-param header a.yaml -o params.hpp  # a C++ header with the table
 ```
 
 `mavlink` leaves out our own keys and the parameters that need the extended
@@ -167,7 +167,7 @@ value on the bus is exact.
 cmake -S . -B build && cmake --build build && ctest --test-dir build
 ```
 
-Needs a C++20 compiler and json-c. `-DODIN_PARAM_SERVICE=ON` builds
+Needs a C++26 compiler (GCC 16) and json-c. `-DODIN_PARAM_SERVICE=ON` builds
 `odin-paramd` and needs libubox and libubus.
 
 Sizes on aarch64 with musl, `-Os`, stripped: the library 49 kB of code, the

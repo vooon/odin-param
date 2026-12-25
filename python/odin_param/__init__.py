@@ -303,7 +303,7 @@ def schema_hash(doc):
 
 
 def to_header(doc, namespace="odin::params", source=""):
-    """A C++17 header with the table of one definition file.
+    """A C++ header with the table of one definition file.
 
     It needs nothing but <cstdint> and <cstddef>, so the firmware of the small
     core can use it too. The index of a parameter is its position in the file.

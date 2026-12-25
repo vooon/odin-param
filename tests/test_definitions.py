@@ -129,7 +129,7 @@ class Generate(unittest.TestCase):
                 "static_assert(odin::params::kTable[2].type == odin::params::Type::Float);\n"
                 "int main() { return 0; }\n")
             try:
-                subprocess.run([cxx, "-std=c++17", "-Wall", "-Wextra", "-Werror", "-fsyntax-only", "use.cpp"],
+                subprocess.run([cxx, "-std=c++26", "-Wall", "-Wextra", "-Werror", "-fsyntax-only", "use.cpp"],
                                cwd=tmp, check=True, capture_output=True, text=True)
             except FileNotFoundError:
                 self.skipTest("no C++ compiler")
