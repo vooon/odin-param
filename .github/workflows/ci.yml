@@ -29,16 +29,24 @@ jobs:
       - uses: actions/checkout@v7
 
       # OpenWrt's bus, built here because Fedora does not package it.
+      # Pinned to the commits of OpenWrt 25.12.7.
       - name: Build libubox and ubus
+        env:
+          LIBUBOX_COMMIT: ff13b89e82e64cdd7853419504e51ec0c7e487e0
+          UBUS_COMMIT: 24864e7840b3a02a9ef76284a373f6b2f00b8a9b
         run: |
           set -e
-          for p in libubox ubus; do
-            git clone --depth 1 "https://github.com/openwrt/$p.git" "/tmp/$p"
-            cmake -S "/tmp/$p" -B "/tmp/$p/build" -DCMAKE_INSTALL_PREFIX=/usr \
+          build() {
+            git init -q "/tmp/$1"
+            git -C "/tmp/$1" fetch -q --depth 1 "https://github.com/openwrt/$1.git" "$2"
+            git -C "/tmp/$1" checkout -q FETCH_HEAD
+            cmake -S "/tmp/$1" -B "/tmp/$1/build" -DCMAKE_INSTALL_PREFIX=/usr \
               -DBUILD_LUA=OFF -DBUILD_EXAMPLES=OFF
-            cmake --build "/tmp/$p/build" -j"$(nproc)"
-            cmake --install "/tmp/$p/build"
-          done
+            cmake --build "/tmp/$1/build" -j"$(nproc)"
+            cmake --install "/tmp/$1/build"
+          }
+          build libubox "$LIBUBOX_COMMIT"
+          build ubus "$UBUS_COMMIT"
           # They install into /usr/lib, which Fedora's loader does not search.
           echo /usr/lib > /etc/ld.so.conf.d/ubus.conf
           ldconfig
