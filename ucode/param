@@ -1,0 +1,164 @@
+#!/usr/bin/ucode
+// SPDX-License-Identifier: Apache-2.0
+//
+// param: the parameter store from the command line. A client of the
+// service odin-paramd on ubus, for people on the console and for shell
+// scripts.
+//
+//   param                       all parameters that are not at their default
+//   param list [PREFIX]         all parameters, or those starting with PREFIX
+//   param get NAME              the value alone, for scripts
+//   param set NAME VALUE        set a value; the service checks it
+//   param reset NAME...         back to the default
+//
+// Options: -s shows the values of secret parameters (list hides them),
+// -c N picks another component than the default one, -S PATH another ubus
+// socket.
+//
+// Exit status: 0 done, 1 refused or not found, 2 wrong usage.
+
+'use strict';
+
+import * as ubus from 'ubus';
+
+const OBJECT = 'odin.param';
+
+function usage() {
+	warn('usage: param [-s] [-c COMPONENT] [-S SOCKET] [list [PREFIX] | get NAME | set NAME VALUE | reset NAME...]\n');
+	exit(2);
+}
+
+let reveal = false, component = null, socket = null, args = [];
+for (let i = 0; i < length(ARGV); i++) {
+	let a = ARGV[i];
+	if (a == '-s')
+		reveal = true;
+	else if (a == '-c' && i + 1 < length(ARGV))
+		component = +ARGV[++i];
+	else if (a == '-S' && i + 1 < length(ARGV))
+		socket = ARGV[++i];
+	else if (a == '-h' || a == '--help')
+		usage();
+	else
+		push(args, a);
+}
+
+let conn = socket ? ubus.connect(socket) : ubus.connect();
+if (!conn) {
+	warn(`param: cannot reach ubus: ${ubus.error()}\n`);
+	exit(1);
+}
+
+function call(method, request) {
+	if (component != null)
+		request.component = component;
+	let reply = conn.call(OBJECT, method, request);
+	if (reply == null) {
+		warn(`param: ${request.name ?? method}: ${ubus.error()}\n`);
+		return null;
+	}
+	if (reply.error != null) {
+		warn(`param: ${request.name ?? method}: ${reply.error}\n`);
+		return null;
+	}
+	return reply;
+}
+
+function shown(p) {
+	if (p.secret && !reveal)
+		return '(secret)';
+	return type(p.value) == 'string' ? sprintf('%J', p.value) : `${p.value}`;
+}
+
+function list(prefix, changed_only) {
+	let reply = call('list', { reveal });
+	if (!reply)
+		return 1;
+	let rows = filter(reply.params, p => (!prefix || index(p.name, prefix) == 0) &&
+	                                     (!changed_only || !p.default));
+	let width = 0;
+	for (let p in rows)
+		width = max(width, length(p.name));
+	for (let p in rows) {
+		let marks = [];
+		if (!p.default && !changed_only)
+			push(marks, 'changed');
+		if (p.read_only)
+			push(marks, 'read-only');
+		if (p.reboot_required)
+			push(marks, 'needs reboot');
+		printf(`%-${width}s  %s%s\n`, p.name, shown(p),
+		       length(marks) ? `   (${join(', ', marks)})` : '');
+	}
+	if (changed_only && !length(rows))
+		warn('param: every parameter is at its default; "param list" shows them\n');
+	return 0;
+}
+
+// The text from the command line becomes a value of the parameter's type;
+// what the text may be is for the service to judge.
+function parse(text, kind) {
+	if (kind == 'String')
+		return text;
+	if (!match(text, /^[-+]?([0-9]+\.?[0-9]*([eE][-+]?[0-9]+)?|\.[0-9]+|0[xX][0-9a-fA-F]+)$/))
+		return null;
+	return (kind == 'Float' || kind == 'Double') ? +text : int(text);
+}
+
+let command = shift(args) ?? '';
+let status = 0;
+
+switch (command) {
+case '':
+	status = list(null, true);
+	break;
+
+case 'list':
+	if (length(args) > 1)
+		usage();
+	status = list(args[0], false);
+	break;
+
+case 'get': {
+	if (length(args) != 1)
+		usage();
+	// A script that asks for one value by name gets it, secret or not.
+	let p = call('get', { name: args[0], reveal: true });
+	if (!p)
+		exit(1);
+	print(p.value, '\n');
+	break;
+}
+
+case 'set': {
+	if (length(args) != 2)
+		usage();
+	let p = call('get', { name: args[0] });
+	if (!p)
+		exit(1);
+	let value = parse(args[1], p.type);
+	if (value == null) {
+		warn(`param: ${args[0]} is ${p.type}: "${args[1]}" is not a number\n`);
+		exit(1);
+	}
+	let reply = call('set', { name: args[0], value });
+	if (!reply)
+		exit(1);
+	if (reply.reboot_required)
+		warn(`param: ${args[0]} takes effect after a reboot\n`);
+	break;
+}
+
+case 'reset':
+	if (!length(args))
+		usage();
+	for (let name in args)
+		if (!call('reset', { name }))
+			status = 1;
+	break;
+
+default:
+	usage();
+}
+
+exit(status);

@@ -22,6 +22,7 @@ operating system alike, with every option reachable as a MAVLink parameter.
 | `include/`, `src/` | `libodin-param`, the C++ library: definitions, checks, the store file |
 | `service/` | `odin-paramd`, the ubus service |
 | `ucode/odin/param.uc` | `odin.param`, the ucode client of the service |
+| `ucode/param` | `param`, the command-line client (a ucode script) |
 | `examples/wifi.yaml` | An example definition file: an access point of its own and two networks to join |
 | `tests/` | Tests of the tool, the library and the running service |
 
@@ -212,6 +213,22 @@ A script gets the value of a secret parameter like any other, also in
 - Writing: a temporary file, sync, the file in place becomes `.bak`, rename.
   If the file cannot be parsed, the backup is read.
 
+## From the command line
+
+`param` is for the console and for shell scripts; it talks to the service
+like everything else.
+
+```sh
+param                      # what is not at its default
+param list WIFI_           # all parameters with this prefix
+param get WIFI_AP_CHAN     # the value alone
+param set WIFI_AP_CHAN 11  # checked by the service; status 1 if refused
+param reset WIFI_AP_CHAN WIFI_AP_SSID
+```
+
+`list` prints `(secret)` in place of a secret value unless `-s` is given;
+`get` of one name prints it. `-c N` picks another component.
+
 ## Building
 
 ```sh
@@ -224,7 +241,7 @@ Needs a C++26 compiler (GCC 16) and json-c. `-DODIN_PARAM_SERVICE=ON` builds
 The tests are three: the library, the Python tool (run through uv), and a
 session with the running service (`tests/e2e.sh`), which is added when the
 service is built and `ubusd` and `ubus` are installed. That session also
-runs the ucode client's test if `ucode` is installed.
+runs the tests of the ucode client and of `param` if `ucode` is installed.
 
 CI (`.github/workflows/ci.yml`) runs all of it on Fedora 45, whose GCC 16.2
 is the compiler the project is built with, with warnings as errors.

@@ -113,6 +113,20 @@ call get '{"name":"WIFI_SSID"}';                 expect "after restart" '"value"
 if command -v ucode > /dev/null 2>&1; then
 	kill $LISTEN_PID 2> /dev/null
 	ucode -L "$HERE/../ucode" -L "$HERE/data" "$HERE/e2e.uc" "$SOCK" || fail "the ucode client"
+
+	# The command-line client.
+	cli() { out=$(ucode "$HERE/../ucode/param" -S "$SOCK" "$@" 2>&1); status=$?; }
+	cli set WIFI_CHAN 44;  expect "param set" ""
+	cli get WIFI_CHAN;     expect "param get" "44"
+	cli set WIFI_PASS "cli secret"; expect "param set of a string" ""
+	cli;                   expect "param without arguments" "(secret)"
+	cli -s list WIFI_PASS; expect "param -s list" '"cli secret"'
+	cli set WIFI_CHAN 200; [ "$status" -eq 1 ] || fail "param set out of range: status $status"
+	cli set WIFI_CHAN x;   [ "$status" -eq 1 ] || fail "param set of text to a number: status $status"
+	cli get NO_SUCH;       [ "$status" -eq 1 ] || fail "param get of an unknown name: status $status"
+	cli reset WIFI_CHAN WIFI_PASS; expect "param reset" ""
+	cli get WIFI_CHAN;     expect "param get after reset" "36"
+	cli bogus;             [ "$status" -eq 2 ] || fail "param with a wrong command: status $status"
 else
 	echo "end-to-end: no ucode, its client is not tested"
 fi
